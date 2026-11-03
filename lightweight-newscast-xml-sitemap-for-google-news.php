@@ -3,7 +3,7 @@
  * Plugin Name: Lightweight Newscast XML Sitemap For Google News
  * Plugin URI: https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/
  * Description: Generates a Google News compatible XML sitemap for WordPress sites to be submitted to Google Search Console for better news content indexing.
- * Version: 1.4.1
+ * Version: 1.4.2
  * Author: Gunjan Jaswal
  * Author URI: https://gunjanjaswal.me
  * Donate link: https://ko-fi.com/gunjanjaswal
@@ -22,7 +22,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('NEWSSITEMAP_VERSION', '1.4.1');
+define('NEWSSITEMAP_VERSION', '1.4.2');
 
 // Transient key used to cache the rendered sitemap output.
 define('NEWSSITEMAP_CACHE_KEY', 'newssitemap_cache');
@@ -455,8 +455,10 @@ class NewsSitemap_Generator {
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
         foreach ($query->posts as $post) {
-            // Get post date in WordPress timezone and convert to ISO 8601 format
-            $post_timestamp = get_post_time('U', false, $post);
+            // Get the true GMT timestamp, then convert once to the site timezone in ISO 8601.
+            // Passing false here returns epoch + timezone offset (a WordPress quirk), which
+            // get_date_from_gmt would then offset a second time, so the date must come from GMT.
+            $post_timestamp = get_post_time('U', true, $post);
             $post_date  = get_date_from_gmt(gmdate('Y-m-d H:i:s', $post_timestamp), 'c');
             $post_url   = get_permalink($post);
             $post_title = $this->get_post_news_title($post, $options);

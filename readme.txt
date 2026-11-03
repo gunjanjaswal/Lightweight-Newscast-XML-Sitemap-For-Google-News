@@ -4,7 +4,7 @@ Tags: sitemap, google news, news, xml sitemap, seo
 Requires at least: 5.0
 Tested up to: 7.1.4
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -99,6 +99,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 3. Example of generated XML sitemap
 
 == Changelog ==
+
+= 1.4.2 =
+* Fix: The publication date in the sitemap ran an hour ahead on sites in a positive-offset timezone, and two hours ahead during daylight saving time. The post's GMT time was being converted into the site timezone twice over, so the XML pointed to an instant later than the real publish time. Dates now match when the article actually went live. Thanks to Andrea Aidala of RendeChiaro.it for the careful report.
 
 = 1.4.1 =
 * Tested and confirmed compatible with WordPress 7.1.4.

@@ -133,6 +133,9 @@ wp news-sitemap flush      # clear the cached copy
 
 The full changelog lives in [`readme.txt`](readme.txt). Recent releases:
 
+### 1.4.2
+- Fix: The publication date in the sitemap ran an hour ahead on sites in a positive-offset timezone, and two hours ahead during daylight saving time. The post's GMT time was being converted into the site timezone twice over, so the XML pointed to an instant later than the real publish time. Dates now match when the article actually went live. Thanks to Andrea Aidala of RendeChiaro.it for the careful report.
+
 ### 1.4.1
 - Tested and confirmed compatible with WordPress 7.1.4.
 
