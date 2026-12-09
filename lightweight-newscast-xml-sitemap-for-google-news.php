@@ -3,7 +3,7 @@
  * Plugin Name: Lightweight Newscast XML Sitemap For Google News
  * Plugin URI: https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/
  * Description: Generates a Google News compatible XML sitemap for WordPress sites to be submitted to Google Search Console for better news content indexing.
- * Version: 1.4.2
+ * Version: 1.5.0
  * Author: Gunjan Jaswal
  * Author URI: https://gunjanjaswal.me
  * Donate link: https://ko-fi.com/gunjanjaswal
@@ -13,7 +13,7 @@
  * Domain Path: /languages
  * Requires at least: 5.0
  * Requires PHP: 7.4
- * Tested up to: 7.1
+ * Tested up to: 7.2
  */
 
 // If this file is called directly, abort.
@@ -22,7 +22,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('NEWSSITEMAP_VERSION', '1.4.2');
+define('NEWSSITEMAP_VERSION', '1.5.0');
 
 // Transient key used to cache the rendered sitemap output.
 define('NEWSSITEMAP_CACHE_KEY', 'newssitemap_cache');
@@ -166,11 +166,57 @@ class NewsSitemap_Generator {
 
         // Check if this is a direct request for the sitemap XML
         if ($path === '/lightweight-newscast-xml-sitemap-for-google-news.xml' ||
-            preg_match('#/lightweight-newscast-xml-sitemap-for-google-news\.xml$#i', $path)) {
+            preg_match('#/lightweight-newscast-xml-sitemap-for-google-news\.xml$#i', $path) ||
+            $this->is_custom_sitemap_path($path)) {
             // This is our sitemap request - generate it directly
             $this->generate_sitemap();
             exit;
         }
+    }
+
+    /**
+     * Get the saved custom sitemap file name, or '' when none is set.
+     *
+     * @return string Slug such as "news-sitemap.xml".
+     */
+    private function get_custom_slug() {
+        $options = get_option('newssitemap_options', array());
+        $slug    = isset($options['custom_slug']) ? (string) $options['custom_slug'] : '';
+
+        return preg_match('/^[a-z0-9-]+\.xml$/', $slug) ? $slug : '';
+    }
+
+    /**
+     * Check whether a request path points at the custom sitemap address.
+     *
+     * The path is compared against the site's home path so subdirectory
+     * installs (e.g. /blog/news-sitemap.xml) match too.
+     *
+     * @param string $path Raw request path without the query string.
+     * @return bool
+     */
+    private function is_custom_sitemap_path($path) {
+        $slug = $this->get_custom_slug();
+        if ('' === $slug || !is_string($path) || '' === $path) {
+            return false;
+        }
+
+        $home_path = wp_parse_url(home_url('/'), PHP_URL_PATH);
+        $home_path = '/' . trim((string) $home_path, '/');
+        $home_path = '/' === $home_path ? '/' : $home_path . '/';
+
+        return strtolower($path) === $home_path . $slug;
+    }
+
+    /**
+     * Public sitemap URL: the custom address when set, otherwise the default.
+     *
+     * @return string Absolute URL.
+     */
+    public function get_sitemap_url() {
+        $slug = $this->get_custom_slug();
+
+        return home_url('/' . ('' !== $slug ? $slug : 'lightweight-newscast-xml-sitemap-for-google-news.xml'));
     }
 
     /**
@@ -418,7 +464,7 @@ class NewsSitemap_Generator {
      * @return string XML.
      */
     private function render_sitemap_index($pages) {
-        $base = home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml');
+        $base = $this->get_sitemap_url();
         $now  = get_date_from_gmt(gmdate('Y-m-d H:i:s'), 'c');
 
         $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -678,7 +724,7 @@ class NewsSitemap_Generator {
      */
     public function add_sitemap_to_robots($output, $is_public) {
         if ($is_public) {
-            $url = home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml');
+            $url = $this->get_sitemap_url();
             $output .= "\nSitemap: " . esc_url($url) . "\n";
         }
         return $output;
@@ -801,6 +847,14 @@ class NewsSitemap_Generator {
             __('Google News Sitemap Settings', 'lightweight-newscast-xml-sitemap-for-google-news'),
             array($this, 'settings_section_callback'),
             'newssitemap_settings'
+        );
+
+        add_settings_field(
+            'custom_slug',
+            __('Custom Sitemap URL', 'lightweight-newscast-xml-sitemap-for-google-news'),
+            array($this, 'custom_slug_callback'),
+            'newssitemap_settings',
+            'newssitemap_settings_section'
         );
 
         add_settings_field(
@@ -971,7 +1025,10 @@ class NewsSitemap_Generator {
      */
     public function settings_section_callback() {
         echo '<p>Configure your Google News compatible sitemap settings.</p>';
-        echo '<p>Your sitemap is available at: <a href="' . esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')) . '" target="_blank">' . esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')) . '</a></p>';
+        echo '<p>Your sitemap is available at: <a href="' . esc_url($this->get_sitemap_url()) . '" target="_blank">' . esc_url($this->get_sitemap_url()) . '</a></p>';
+        if ('' !== $this->get_custom_slug()) {
+            echo '<p>Default URL (still works): <a href="' . esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')) . '" target="_blank">' . esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')) . '</a></p>';
+        }
         echo '<p>Alternative URL: <a href="' . esc_url(home_url('/?news_sitemap_google_news=1')) . '" target="_blank">' . esc_url(home_url('/?news_sitemap_google_news=1')) . '</a></p>';
         echo '<p><strong>Note:</strong> The publication name and language are pulled from your settings with fallbacks to ensure they are never empty. If not set, the site name will be used for publication name, and "en" will be used for language.</p>';
         echo '<p><strong>Timezone:</strong> The publication_date in the sitemap uses the timezone configured in your WordPress General Settings (Settings > General > Timezone).</p>';
@@ -1002,6 +1059,17 @@ class NewsSitemap_Generator {
         }
 
         return $seo_plugins;
+    }
+
+    /**
+     * Custom sitemap URL callback
+     */
+    public function custom_slug_callback() {
+        $value = $this->get_custom_slug();
+        echo '<code>' . esc_html(trailingslashit(home_url())) . '</code>';
+        echo '<input type="text" name="newssitemap_options[custom_slug]" value="' . esc_attr($value) . '" class="regular-text" placeholder="news-sitemap.xml" />';
+        echo '<p class="description">' . esc_html__('Optional. A shorter address for the sitemap, for example news-sitemap.xml. Use lowercase letters, numbers and hyphens, ending in .xml. Leave blank to keep the default. The default address keeps working either way.', 'lightweight-newscast-xml-sitemap-for-google-news') . '</p>';
+        echo '<p class="description"><strong>' . esc_html__('Check first:', 'lightweight-newscast-xml-sitemap-for-google-news') . '</strong> ' . esc_html__('another SEO or sitemap plugin may already use the same address (Yoast, Rank Math and others can serve news-sitemap.xml). If both claim it, visitors and Google may get that plugin\'s file instead of this one. Open the URL after saving to confirm it shows this sitemap.', 'lightweight-newscast-xml-sitemap-for-google-news') . '</p>';
     }
 
     /**
@@ -1182,13 +1250,39 @@ class NewsSitemap_Generator {
             $sanitized['exclude_tags'] = array_filter(array_map('absint', $input['exclude_tags']));
         }
 
+        // Optional custom sitemap address. Invalid input keeps the saved value.
+        $existing      = get_option('newssitemap_options', array());
+        $previous_slug = isset($existing['custom_slug']) ? (string) $existing['custom_slug'] : '';
+        if (isset($input['custom_slug'])) {
+            $slug = strtolower(trim(sanitize_text_field($input['custom_slug']), " \t/"));
+            if ('lightweight-newscast-xml-sitemap-for-google-news.xml' === $slug) {
+                $slug = '';
+            }
+            if ('' === $slug) {
+                $sanitized['custom_slug'] = '';
+            } elseif (in_array($slug, array('wp-sitemap.xml', 'sitemap.xml', 'sitemap_index.xml'), true)) {
+                add_settings_error('newssitemap_options', 'newssitemap_custom_slug_reserved', sprintf(
+                    /* translators: %s: the rejected file name. */
+                    __('%s is already used by WordPress or SEO plugins for the main sitemap. Please pick a different name for the news sitemap.', 'lightweight-newscast-xml-sitemap-for-google-news'),
+                    $slug
+                ));
+                $sanitized['custom_slug'] = $previous_slug;
+            } elseif (!preg_match('/^[a-z0-9-]+\.xml$/', $slug)) {
+                add_settings_error('newssitemap_options', 'newssitemap_custom_slug_invalid', __('The custom sitemap URL can only use lowercase letters, numbers and hyphens, and must end in .xml (for example news-sitemap.xml).', 'lightweight-newscast-xml-sitemap-for-google-news'));
+                $sanitized['custom_slug'] = $previous_slug;
+            } else {
+                $sanitized['custom_slug'] = $slug;
+            }
+        } elseif ('' !== $previous_slug) {
+            $sanitized['custom_slug'] = $previous_slug;
+        }
+
         // Checkboxes: present means enabled, absent means disabled.
         $sanitized['respect_noindex'] = !empty($input['respect_noindex']) ? 1 : 0;
         $sanitized['use_seo_title']   = !empty($input['use_seo_title']) ? 1 : 0;
         $sanitized['indexnow_enabled'] = !empty($input['indexnow_enabled']) ? 1 : 0;
 
         // Keep the IndexNow key stable across saves; generate one on first enable.
-        $existing = get_option('newssitemap_options', array());
         $key      = isset($existing['indexnow_key']) ? (string) $existing['indexnow_key'] : '';
         if ($sanitized['indexnow_enabled'] && !preg_match('/^[a-f0-9]{32}$/', $key)) {
             $key = bin2hex(random_bytes(16));
@@ -1302,14 +1396,17 @@ class NewsSitemap_Generator {
             <hr>
 
             <h2>Sitemap URLs</h2>
-            <p>Your Google News compatible sitemap is available at both of these URLs:</p>
+            <p>Your Google News compatible sitemap is available at these URLs:</p>
 
             <ol>
-                <li><strong>Primary URL:</strong> <a href="<?php echo esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')); ?>" target="_blank"><?php echo esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')); ?></a></li>
+                <li><strong>Primary URL:</strong> <a href="<?php echo esc_url($this->get_sitemap_url()); ?>" target="_blank"><?php echo esc_url($this->get_sitemap_url()); ?></a></li>
+                <?php if ('' !== $this->get_custom_slug()) : ?>
+                <li><strong>Default URL:</strong> <a href="<?php echo esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')); ?>" target="_blank"><?php echo esc_url(home_url('/lightweight-newscast-xml-sitemap-for-google-news.xml')); ?></a></li>
+                <?php endif; ?>
                 <li><strong>Alternative URL:</strong> <a href="<?php echo esc_url(home_url('/?news_sitemap_google_news=1')); ?>" target="_blank"><?php echo esc_url(home_url('/?news_sitemap_google_news=1')); ?></a></li>
             </ol>
 
-            <p>Both URLs should work regardless of which SEO plugins you have active. If you encounter any issues with the primary URL, you can use the alternative URL instead.</p>
+            <p>These URLs should work regardless of which SEO plugins you have active. If you encounter any issues with the primary URL, you can use the alternative URL instead. Submit the primary URL to Google Search Console; it is also the one listed in robots.txt.</p>
 
             <h3>Submit to Google Search Console</h3>
             <p>To submit your sitemap to Google Search Console:</p>

@@ -4,7 +4,7 @@ Tags: sitemap, google news, news, xml sitemap, seo
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -67,6 +67,10 @@ Yes! This plugin is specifically designed to work alongside popular SEO plugins 
 
 If you encounter issues with the pretty permalink (`/lightweight-newscast-xml-sitemap-for-google-news.xml`), you can use the alternative query parameter URL (`/?news_sitemap_google_news=1`).
 
+= Can I use a shorter sitemap URL? =
+
+Yes. Enter a file name such as `news-sitemap.xml` in the Custom Sitemap URL setting. The plugin then serves the sitemap there, lists that address in robots.txt and uses it for paginated child sitemaps. The default `/lightweight-newscast-xml-sitemap-for-google-news.xml` address keeps working, so anything you already submitted stays valid. Before you pick a name, check that no other SEO plugin already serves the same address. WordPress's own `wp-sitemap.xml`, `sitemap.xml` and `sitemap_index.xml` are not allowed.
+
 = Can I customize which posts are included? =
 
 Yes! You can configure post types, maximum age of posts, categories to include, categories and tags to exclude, and the maximum number of posts to include in the sitemap. You can also exclude an individual post using the "Exclude from Google News sitemap" checkbox in the post editor.
@@ -99,6 +103,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 3. Example of generated XML sitemap
 
 == Changelog ==
+
+= 1.5.0 =
+* New: optional Custom Sitemap URL setting. Give the sitemap a shorter address such as `news-sitemap.xml` and the plugin serves it there, lists it in robots.txt and uses it for paginated child sitemaps. The original long URL keeps working, so existing Search Console submissions are unaffected. Works on sites installed in a subdirectory. Names that clash with WordPress's own `wp-sitemap.xml`, `sitemap.xml` or `sitemap_index.xml` are rejected.
 
 = 1.4.2 =
 * Fix: The publication date in the sitemap ran an hour ahead on sites in a positive-offset timezone, and two hours ahead during daylight saving time. The post's GMT time was being converted into the site timezone twice over, so the XML pointed to an instant later than the real publish time. Dates now match when the article actually went live. Thanks to Andrea Aidala of RendeChiaro.it for the careful report.
@@ -174,6 +181,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 * Added Buy Me Coffee donation support
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Adds an optional shorter sitemap address such as news-sitemap.xml. Nothing changes until you set one, and the old URL keeps working.
 
 = 1.4.0 =
 Adds optional IndexNow support to notify Bing, Yandex and others the moment you publish, with the key file handled for you.
