@@ -1,7 +1,7 @@
 # Lightweight Newscast XML Sitemap For Google News
 
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/gunjanjaswal)
-[![WordPress Plugin Version](https://img.shields.io/badge/WordPress-7.1.4%20tested-blue.svg)](https://wordpress.org/)
+[![WordPress Plugin Version](https://img.shields.io/badge/WordPress-7.2%20tested-blue.svg)](https://wordpress.org/)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/License-GPL%20v2%2B-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
