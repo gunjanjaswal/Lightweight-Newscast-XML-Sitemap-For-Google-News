@@ -4,7 +4,7 @@ Tags: sitemap, google news, news, xml sitemap, seo
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 
 == Changelog ==
 
+= 1.5.2 =
+* Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
+
 = 1.5.1 =
 * Security: requests for sitemap page numbers that don't exist no longer add new entries to the sitemap cache, which could otherwise grow without limit.
 * Fix: control characters in a post title are replaced so they can no longer break the sitemap XML.
@@ -185,6 +188,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 * Added Buy Me Coffee donation support
 
 == Upgrade Notice ==
+
+= 1.5.2 =
+Housekeeping release with no feature changes.
 
 = 1.5.1 =
 Security fix release. Please update.

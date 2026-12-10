@@ -1,7 +1,7 @@
 # Lightweight Newscast XML Sitemap For Google News
 
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/gunjanjaswal)
-[![Version](https://img.shields.io/badge/Version-1.5.1-blue.svg)](https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/)
+[![Version](https://img.shields.io/badge/Version-1.5.2-blue.svg)](https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/)
 [![WordPress Plugin Version](https://img.shields.io/badge/WordPress-7.2%20tested-blue.svg)](https://wordpress.org/)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/License-GPL%20v2%2B-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -136,6 +136,9 @@ wp news-sitemap flush      # clear the cached copy
 **Search Console won't read it.** Open the URL in a browser and make sure it's valid XML with no PHP notices printed above the declaration. If another plugin is claiming the route, switch to the query-string URL to confirm.
 
 ## Changelog
+
+### 1.5.2
+- Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
 ### 1.5.1
 - Security: requests for sitemap page numbers that don't exist no longer add new entries to the sitemap cache, which could otherwise grow without limit.
