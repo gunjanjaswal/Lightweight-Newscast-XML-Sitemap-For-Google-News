@@ -4,7 +4,7 @@ Tags: sitemap, google news, news, xml sitemap, seo
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 Donate link: https://ko-fi.com/gunjanjaswal
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,10 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 
 == Changelog ==
 
+= 1.5.1 =
+* Security: requests for sitemap page numbers that don't exist no longer add new entries to the sitemap cache, which could otherwise grow without limit.
+* Fix: control characters in a post title are replaced so they can no longer break the sitemap XML.
+
 = 1.5.0 =
 * New: optional Custom Sitemap URL setting. Give the sitemap a shorter address such as `news-sitemap.xml` and the plugin serves it there, lists it in robots.txt and uses it for paginated child sitemaps. The original long URL keeps working, so existing Search Console submissions are unaffected. Works on sites installed in a subdirectory. Names that clash with WordPress's own `wp-sitemap.xml`, `sitemap.xml` or `sitemap_index.xml` are rejected.
 
@@ -181,6 +185,9 @@ The plugin uses the timezone configured in your WordPress General Settings (Sett
 * Added Buy Me Coffee donation support
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Security fix release. Please update.
 
 = 1.5.0 =
 Adds an optional shorter sitemap address such as news-sitemap.xml. Nothing changes until you set one, and the old URL keeps working.

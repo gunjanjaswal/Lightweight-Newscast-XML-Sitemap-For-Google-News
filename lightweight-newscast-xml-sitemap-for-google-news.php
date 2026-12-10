@@ -3,7 +3,7 @@
  * Plugin Name: Lightweight Newscast XML Sitemap For Google News
  * Plugin URI: https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/
  * Description: Generates a Google News compatible XML sitemap for WordPress sites to be submitted to Google Search Console for better news content indexing.
- * Version: 1.5.0
+ * Version: 1.5.1
  * Author: Gunjan Jaswal
  * Author URI: https://gunjanjaswal.me
  * Donate link: https://ko-fi.com/gunjanjaswal
@@ -22,7 +22,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('NEWSSITEMAP_VERSION', '1.5.0');
+define('NEWSSITEMAP_VERSION', '1.5.1');
 
 // Transient key used to cache the rendered sitemap output.
 define('NEWSSITEMAP_CACHE_KEY', 'newssitemap_cache');
@@ -440,6 +440,11 @@ class NewsSitemap_Generator {
             // Single sitemap or a specific child page.
             $current = $page === 0 ? 1 : min($page, $pages);
             $output  = $this->render_urlset($options, $current, $per_page);
+            // Out-of-range pages render the last page; cache them under that
+            // page so arbitrary page numbers cannot pile up cache entries.
+            if ($page !== 0) {
+                $cache_id = 'p' . $current;
+            }
         }
 
         // Cache the rendered output. Short TTL because the 48-hour window
@@ -565,7 +570,8 @@ class NewsSitemap_Generator {
     private function esc_xml_text($string) {
         $string = html_entity_decode((string) $string, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return htmlspecialchars($string, ENT_QUOTES | ENT_XML1, 'UTF-8');
+        // ENT_DISALLOWED swaps control characters that XML forbids for U+FFFD.
+        return htmlspecialchars($string, ENT_QUOTES | ENT_XML1 | ENT_DISALLOWED, 'UTF-8');
     }
 
     /**

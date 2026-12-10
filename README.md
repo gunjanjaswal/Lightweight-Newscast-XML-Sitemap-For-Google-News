@@ -1,7 +1,7 @@
 # Lightweight Newscast XML Sitemap For Google News
 
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/gunjanjaswal)
-[![Version](https://img.shields.io/badge/Version-1.5.0-blue.svg)](https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/)
+[![Version](https://img.shields.io/badge/Version-1.5.1-blue.svg)](https://wordpress.org/plugins/lightweight-newscast-xml-sitemap-for-google-news/)
 [![WordPress Plugin Version](https://img.shields.io/badge/WordPress-7.2%20tested-blue.svg)](https://wordpress.org/)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/License-GPL%20v2%2B-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -136,6 +136,10 @@ wp news-sitemap flush      # clear the cached copy
 **Search Console won't read it.** Open the URL in a browser and make sure it's valid XML with no PHP notices printed above the declaration. If another plugin is claiming the route, switch to the query-string URL to confirm.
 
 ## Changelog
+
+### 1.5.1
+- Security: requests for sitemap page numbers that don't exist no longer add new entries to the sitemap cache, which could otherwise grow without limit.
+- Fix: control characters in a post title are replaced so they can no longer break the sitemap XML.
 
 ### 1.5.0
 - New: optional Custom Sitemap URL setting. Give the sitemap a shorter address such as `news-sitemap.xml` and the plugin serves it there, lists it in robots.txt and uses it for paginated child sitemaps. The original long URL keeps working, so existing Search Console submissions are unaffected. Works on sites installed in a subdirectory. Names that clash with WordPress's own `wp-sitemap.xml`, `sitemap.xml` or `sitemap_index.xml` are rejected.
