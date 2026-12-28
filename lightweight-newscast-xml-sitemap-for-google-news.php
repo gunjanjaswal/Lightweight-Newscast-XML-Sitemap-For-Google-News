@@ -407,6 +407,9 @@ class NewsSitemap_Generator {
      * <sitemapindex> when the number of eligible posts exceeds one page.
      */
     public function generate_sitemap() {
+        // The custom address matches no WordPress rule, so a 404 status is already set.
+        status_header(200);
+
         // Set content type
         header('Content-Type: application/xml; charset=utf-8');
 
